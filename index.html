@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ur snake game</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial;
+}
+
+body{
+    background:#111;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.game-container{
+    text-align:center;
+}
+
+h1{
+    margin-bottom:15px;
+    color:#00aaff;
+}
+
+.score{
+    font-size:22px;
+    margin-bottom:10px;
+}
+
+canvas{
+    background:#000;
+    border:3px solid #00aaff;
+    border-radius:10px;
+    max-width:95vw;
+    touch-action:none;
+}
+
+button{
+    margin-top:15px;
+    padding:12px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    background:#00ff88;
+    cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="game-container">
+
+<h1>🐍 ur snake game</h1>
+
+<div class="score">how much u eat: <span id="score">0</span>
+</div>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<br>
+
+<button onclick="restartGame()">restart</button>
+
+</div>
+
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const appleImg = new Image();
+appleImg.src = "apple.png";
+
+const snakeImg = new Image();
+snakeImg.src = "snake.png";
+
+const box=20;
+
+let snake;
+let food;
+let dx;
+let dy;
+let score;
+let game;
+
+
+function startGame(){
+
+snake=[
+{x:200,y:200},
+{x:180,y:200},
+{x:160,y:200}
+];
+
+food={
+x:Math.floor(Math.random()*20)*box,
+y:Math.floor(Math.random()*20)*box
+};
+
+dx=box;
+dy=0;
+
+score=0;
+
+document.getElementById("score").innerHTML=score;
+
+clearInterval(game);
+
+game=setInterval(draw,100);
+
+}
+
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+
+// رسم الطعام
+ctx.drawImage(
+    appleImg,
+    food.x,
+    food.y,
+    box,
+    box
+);
+
+// تحريك الثعبان
+
+let head={
+x:snake[0].x+dx,
+y:snake[0].y+dy
+};
+
+
+// الاصطدام بالجدار
+
+if(
+head.x<0 ||
+head.y<0 ||
+head.x>=canvas.width ||
+head.y>=canvas.height
+){
+gameOver();
+return;
+}
+
+
+// الاصطدام بالنفس
+
+for(let part of snake){
+
+if(head.x===part.x && head.y===part.y){
+gameOver();
+return;
+}
+
+}
+
+
+snake.unshift(head);
+
+
+// أكل الطعام
+
+if(head.x===food.x && head.y===food.y){
+
+score++;
+
+document.getElementById("score").innerHTML=score;
+
+
+food={
+x:Math.floor(Math.random()*20)*box,
+y:Math.floor(Math.random()*20)*box
+};
+
+}else{
+
+snake.pop();
+
+}
+
+
+// رسم الثعبان
+
+snake.forEach((part)=>{
+
+ctx.drawImage(
+    snakeImg,
+    part.x,
+    part.y,
+    box,
+    box
+);
+
+});
+
+}
+
+
+
+function gameOver(){
+
+clearInterval(game);
+
+setTimeout(()=>{
+
+alert("انتهت اللعبة! النقاط: "+score);
+
+},100);
+
+}
+
+
+
+// التحكم بالكيبورد
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="ArrowUp" && dy===0){
+
+dx=0;
+dy=-box;
+
+}
+
+else if(e.key==="ArrowDown" && dy===0){
+
+dx=0;
+dy=box;
+
+}
+
+else if(e.key==="ArrowLeft" && dx===0){
+
+dx=-box;
+dy=0;
+
+}
+
+else if(e.key==="ArrowRight" && dx===0){
+
+dx=box;
+dy=0;
+
+}
+
+});
+
+
+
+// التحكم بالهاتف بالسحب
+
+let startX=0;
+let startY=0;
+
+
+canvas.addEventListener("touchstart",function(e){
+
+startX=e.touches[0].clientX;
+startY=e.touches[0].clientY;
+
+});
+
+
+canvas.addEventListener("touchend",function(e){
+
+let endX=e.changedTouches[0].clientX;
+let endY=e.changedTouches[0].clientY;
+
+
+let diffX=endX-startX;
+let diffY=endY-startY;
+
+
+if(Math.abs(diffX)>Math.abs(diffY)){
+
+
+if(diffX>0 && dx===0){
+
+dx=box;
+dy=0;
+
+}
+else if(diffX<0 && dx===0){
+
+dx=-box;
+dy=0;
+
+}
+
+
+}else{
+
+
+if(diffY>0 && dy===0){
+
+dx=0;
+dy=box;
+
+}
+
+else if(diffY<0 && dy===0){
+
+dx=0;
+dy=-box;
+
+}
+
+}
+
+
+});
+
+
+
+function restartGame(){
+
+startGame();
+
+}
+
+
+startGame();
+
+
+</script>
+
+</body>
+</html>
